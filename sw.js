@@ -1,5 +1,5 @@
 // Network first: when you are online you always get the latest version, offline falls back to the saved copy.
-const CACHE = 'dental-notes-v5';
+const CACHE = 'dental-notes-v6';
 const FILES = [
   './',
   './index.html',
@@ -7,7 +7,11 @@ const FILES = [
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
-  './icons/apple-touch-icon.png'
+  './icons/apple-touch-icon.png',
+  './icons/logo.svg',
+  './fonts/caveat-latin-600-normal.woff2',
+  './fonts/caveat-latin-700-normal.woff2',
+  './fonts/patrick-hand-latin-400-normal.woff2'
 ];
 
 self.addEventListener('install', e => {

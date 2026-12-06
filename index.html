@@ -8,6 +8,9 @@
 <meta name="color-scheme" content="light">
 <meta name="description" content="Quick notes for filling, extractions, scaling, check ups and fissure sealants.">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="fonts/caveat-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/caveat-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/patrick-hand-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -15,6 +18,9 @@
 <meta name="apple-mobile-web-app-title" content="Dental notes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
+@font-face{font-family:"Caveat";font-style:normal;font-weight:600;font-display:block;src:url(fonts/caveat-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Caveat";font-style:normal;font-weight:700;font-display:block;src:url(fonts/caveat-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Patrick Hand";font-style:normal;font-weight:400;font-display:block;src:url(fonts/patrick-hand-latin-400-normal.woff2) format("woff2")}
 :root{
   /* palette */
   --c1:#05161A; --c2:#072E33; --c3:#0C7075; --c4:#0F969C; --c5:#6DA5C0; --c6:#294D61;
@@ -293,6 +299,45 @@ main{flex:1;padding:12px 16px calc(112px + var(--sab))}
   .sheet.open{transform:translate(-50%,-50%);opacity:1;visibility:visible;transition:transform .24s cubic-bezier(.2,0,0,1),opacity .2s}
   .handle{display:none}
   .field textarea{min-height:220px}
+}
+
+/* ---------- handwriting fonts ---------- */
+:root{
+  --font-body:"Patrick Hand","Segoe Print","Bradley Hand","Comic Sans MS",cursive;
+  --font-display:"Caveat","Segoe Script","Bradley Hand","Brush Script MT",cursive;
+}
+body{font-family:var(--font-body);font-size:18px;line-height:1.4;font-weight:400}
+.bar h1{font-family:var(--font-display);font-size:38px;font-weight:700;letter-spacing:0;line-height:1.1}
+.page-title{font-family:var(--font-display);font-weight:700;letter-spacing:0}
+.status{font-size:14.5px;font-weight:400}
+.tab{font-family:var(--font-display);font-size:22px;font-weight:600;letter-spacing:0}
+.tab[aria-selected="true"]{font-weight:700}
+.count{font-family:var(--font-body);font-size:14px;font-weight:400}
+.note h2{font-family:var(--font-display);font-size:26px;font-weight:700;line-height:1.15;letter-spacing:0}
+.note p{font-size:18px}
+.note time{font-size:14px}
+.empty strong{font-family:var(--font-display);font-size:30px;font-weight:700}
+.fab{font-family:var(--font-display);font-size:25px;font-weight:700;letter-spacing:0}
+.btn{font-family:var(--font-display);font-size:23px;font-weight:700;letter-spacing:0}
+.sheet h3{font-family:var(--font-display);font-size:34px;font-weight:700;letter-spacing:0;line-height:1.1}
+.hint{font-size:16px}
+.hint b{font-weight:400;text-decoration:underline;text-decoration-color:rgba(15,150,156,.5);text-underline-offset:3px}
+.field span{font-size:14.5px}
+.field input,.field textarea{font-size:18px}
+.error{font-size:15.5px}
+.menu button{font-size:18px;font-weight:400}
+.snack{font-size:17px}
+.snack button{font-family:var(--font-display);font-size:22px;font-weight:700}
+.s-name{font-family:var(--font-display);font-size:38px;font-weight:700;letter-spacing:.5px}
+@media (min-width:900px){
+  .tabs::before{
+    font-family:var(--font-display);font-size:34px;font-weight:700;letter-spacing:0;
+    height:48px;line-height:46px;padding-left:62px;border-radius:0;margin:0 0 24px 6px;
+    background:url(icons/logo.svg) no-repeat 0 0/48px 48px;
+  }
+  .page-title{font-size:54px;line-height:1.05}
+  .tab{font-size:24px}
+  .search{font-size:18px}
 }
 @media (prefers-reduced-motion:reduce){
   *{transition:none!important}
