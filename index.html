@@ -167,6 +167,70 @@ main{flex:1;padding:16px 16px calc(112px + var(--sab))}
 .error{margin:0 0 8px 4px;font-size:13.5px;color:var(--danger);min-height:0}
 .error:empty{display:none}
 .btn:disabled{opacity:.6}
+
+/* ===== Desktop / wide screens: side navigation + card grid ===== */
+.page-title,.search{display:none}
+@media (min-width:900px){
+  .app{max-width:none;display:grid;grid-template-columns:288px minmax(0,1fr);grid-template-rows:auto 1fr}
+  .top{display:contents}
+
+  .tabs{
+    grid-column:1;grid-row:1/3;position:sticky;top:0;align-self:start;
+    height:100vh;height:100dvh;flex-direction:column;overflow-y:auto;gap:4px;
+    padding:28px 16px;background:#E1ECF8;border-bottom:0;border-right:1px solid var(--outline);
+  }
+  .tabs::before{
+    content:"Dental notes";display:block;height:40px;line-height:40px;margin:0 0 28px 8px;padding-left:52px;
+    font-size:22px;font-weight:500;letter-spacing:-.2px;color:var(--text);
+    background:url(icons/icon-192.png) no-repeat 0 0/40px 40px;border-radius:10px;
+  }
+  .tab{width:100%;height:52px;padding:0 20px;border-radius:26px;font-size:15px}
+  .tab:hover{background:rgba(47,128,214,.09)}
+  .tab[aria-selected="true"]{background:var(--container);color:var(--on-container)}
+  .tab[aria-selected="true"]::after{display:none}
+  .tab .count{margin-left:auto}
+  .tab[aria-selected="true"] .count{background:#fff}
+
+  .bar{
+    grid-column:2;grid-row:1;position:sticky;top:0;z-index:5;background:var(--bg);
+    padding:28px 40px 14px;gap:24px;
+  }
+  .bar h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .page-title{display:block;margin:0;font-size:32px;font-weight:500;letter-spacing:-.3px;line-height:1.2}
+  .right{gap:8px}
+  .search{
+    display:block;width:min(340px,28vw);height:48px;margin-right:4px;border:0;border-radius:24px;
+    padding:0 20px 0 50px;font:inherit;font-size:15px;color:var(--text);
+    background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%235A6E84'%3E%3Cpath d='M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z'/%3E%3C/svg%3E") no-repeat 16px center/22px;
+    box-shadow:inset 0 0 0 1.5px var(--outline);
+  }
+  .search:focus{outline:none;box-shadow:inset 0 0 0 2px var(--primary)}
+
+  main{grid-column:2;grid-row:2;padding:8px 40px 140px;max-width:1280px;width:100%}
+  .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+  .list li{display:flex}
+  .note{display:flex;flex-direction:column;min-height:150px;transition:box-shadow .15s,background .15s}
+  .note:hover{box-shadow:0 4px 14px rgba(20,60,110,.14)}
+  .note p{-webkit-line-clamp:6}
+  .note time{margin-top:auto;padding-top:12px}
+  .empty{margin:96px auto;max-width:360px}
+
+  .menu{position:fixed;right:40px;top:78px}
+  .fab{right:40px;bottom:32px}
+  .snack{left:320px;right:auto;bottom:32px;margin:0;width:min(480px,calc(100vw - 360px))}
+
+  /* sheets become centred dialogs */
+  .sheet{
+    left:50%;right:auto;top:50%;bottom:auto!important;margin:0;width:min(580px,92vw);max-width:none;
+    padding:24px 28px 24px;border-radius:28px;max-height:88vh!important;
+    transform:translate(-50%,-47%);opacity:0;visibility:hidden;
+    transition:transform .22s cubic-bezier(.2,0,0,1),opacity .18s,visibility 0s .22s;
+    box-shadow:0 12px 40px rgba(10,30,60,.28);
+  }
+  .sheet.open{transform:translate(-50%,-50%);opacity:1;visibility:visible;transition:transform .22s cubic-bezier(.2,0,0,1),opacity .18s}
+  .handle{display:none}
+  .field textarea{min-height:220px}
+}
 </style>
 </head>
 <body>
@@ -175,9 +239,11 @@ main{flex:1;padding:16px 16px calc(112px + var(--sab))}
     <div class="bar">
       <div class="titles">
         <h1>Dental notes</h1>
+        <h2 class="page-title" id="pageTitle"></h2>
         <button class="status off" id="status" type="button"></button>
       </div>
       <div class="right">
+        <input class="search" id="search" type="search" autocomplete="off" aria-label="Search notes in this category" placeholder="Search notes">
         <button class="icon-btn" id="syncBtn" aria-label="Sync now">
           <svg viewBox="0 0 24 24"><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg>
         </button>
@@ -289,17 +355,27 @@ main{flex:1;padding:16px 16px calc(112px + var(--sab))}
       b.setAttribute('aria-selected',String(t.id===state.tab));
       b.appendChild(document.createTextNode(t.label));
       if(n){var c=document.createElement('span');c.className='count';c.textContent=n;b.appendChild(c)}
-      b.addEventListener('click',function(){state.tab=t.id;persist();render();});
+      b.addEventListener('click',function(){state.tab=t.id;$('search').value='';persist();render();});
       tabsEl.appendChild(b);
     });
+    $('pageTitle').textContent=tabLabel(state.tab);
+    $('search').placeholder='Search '+tabLabel(state.tab).toLowerCase()+' notes';
     var active=$('tab-'+state.tab);
     if(active&&active.scrollIntoView) active.scrollIntoView({inline:'center',block:'nearest'});
   }
   function renderList(){
     mainEl.setAttribute('aria-labelledby','tab-'+state.tab);
     mainEl.textContent='';
-    var items=state.notes.filter(function(n){return n.tab===state.tab})
-      .sort(function(a,b){return b.updated-a.updated});
+    var q=($('search').value||'').trim().toLowerCase();
+    var items=state.notes.filter(function(n){
+        return n.tab===state.tab&&(!q||((n.title||'')+' '+(n.body||'')).toLowerCase().indexOf(q)>-1);
+      }).sort(function(a,b){return b.updated-a.updated});
+    if(!items.length&&q){
+      var m=document.createElement('div');m.className='empty';
+      m.innerHTML='<strong></strong><span>Try a different word.</span>';
+      m.querySelector('strong').textContent='No notes match \u201c'+$('search').value.trim()+'\u201d';
+      mainEl.appendChild(m);return;
+    }
     if(!items.length){
       var e=document.createElement('div');e.className='empty';
       e.innerHTML='<div class="blob"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg></div><strong></strong><span>Tap Add note to write the first one.</span>';
@@ -554,6 +630,8 @@ main{flex:1;padding:16px 16px calc(112px + var(--sab))}
   $('fTitle').addEventListener('input',onEdit);
   $('fBody').addEventListener('input',onEdit);
   $('doneBtn').addEventListener('click',closeSheets);
+  $('search').addEventListener('input',renderList);
+  $('search').addEventListener('keydown',function(e){if(e.key==='Escape'){this.value='';renderList()}});
   $('delBtn').addEventListener('click',deleteNote);
   scrim.addEventListener('click',closeSheets);
   document.addEventListener('keydown',function(e){
