@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dental notes</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#EEF5FD">
+<meta name="color-scheme" content="light">
+<meta name="description" content="Quick notes for filling, extractions, scaling, check ups and fissure sealants.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dental notes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+:root{
+  --bg:#EEF5FD;
+  --card:#FFFFFF;
+  --primary:#2F80D6;
+  --on-primary:#FFFFFF;
+  --container:#D3E6FB;
+  --on-container:#0A2D57;
+  --text:#12263D;
+  --muted:#5A6E84;
+  --outline:#C3D5E8;
+  --danger:#B3261E;
+  --sat:env(safe-area-inset-top,0px);
+  --sab:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{
+  background:var(--bg);color:var(--text);
+  font-family:Roboto,"Google Sans","Segoe UI",system-ui,-apple-system,sans-serif;
+  font-size:16px;line-height:1.45;
+  -webkit-text-size-adjust:100%;
+}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+
+.app{max-width:720px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+
+/* Top app bar */
+.top{
+  position:sticky;top:0;z-index:5;background:var(--bg);
+  padding-top:var(--sat);
+}
+.bar{display:flex;align-items:center;justify-content:space-between;padding:12px 8px 4px 24px}
+.bar h1{margin:0;font-size:28px;font-weight:500;letter-spacing:-.2px}
+.icon-btn{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:var(--muted)}
+.icon-btn:active{background:var(--container)}
+.icon-btn svg{width:24px;height:24px;fill:currentColor}
+
+/* Tabs */
+.tabs{display:flex;overflow-x:auto;scrollbar-width:none;padding:0 12px;border-bottom:1px solid var(--outline);gap:4px}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+  position:relative;flex:0 0 auto;padding:14px 16px;white-space:nowrap;
+  font-size:15px;font-weight:500;color:var(--muted);border-radius:12px 12px 0 0;
+  display:flex;align-items:center;gap:8px;
+}
+.tab[aria-selected="true"]{color:var(--primary)}
+.tab[aria-selected="true"]::after{
+  content:"";position:absolute;left:12px;right:12px;bottom:0;height:3px;
+  background:var(--primary);border-radius:3px 3px 0 0;
+}
+.count{
+  min-width:22px;height:22px;padding:0 6px;border-radius:11px;display:grid;place-items:center;
+  font-size:12px;background:var(--container);color:var(--on-container);
+}
+
+/* Notes */
+main{flex:1;padding:16px 16px calc(112px + var(--sab))}
+.list{display:flex;flex-direction:column;gap:12px;margin:0;padding:0;list-style:none}
+.note{
+  width:100%;text-align:left;background:var(--card);border-radius:24px;padding:16px 20px;
+  display:block;box-shadow:0 1px 2px rgba(20,60,110,.08);
+}
+.note:active{background:#F4F9FF}
+.note h2{margin:0 0 4px;font-size:17px;font-weight:500}
+.note p{margin:0;color:#2D4259;white-space:pre-wrap;overflow-wrap:anywhere;
+  display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.note time{display:block;margin-top:10px;font-size:12.5px;color:var(--muted)}
+
+.empty{margin:56px 24px;text-align:center;color:var(--muted)}
+.empty .blob{width:88px;height:88px;border-radius:30px;background:var(--container);margin:0 auto 20px;display:grid;place-items:center;color:var(--primary)}
+.empty .blob svg{width:44px;height:44px;fill:currentColor}
+.empty strong{display:block;color:var(--text);font-size:18px;font-weight:500;margin-bottom:4px}
+
+/* FAB */
+.fab{
+  position:fixed;right:max(20px,calc(50% - 340px));bottom:calc(20px + var(--sab));z-index:6;
+  height:56px;padding:0 22px 0 18px;border-radius:18px;display:flex;align-items:center;gap:12px;
+  background:var(--primary);color:var(--on-primary);font-weight:500;font-size:16px;
+  box-shadow:0 6px 16px rgba(47,128,214,.38),0 2px 4px rgba(20,60,110,.18);
+  transition:transform .15s ease;
+}
+.fab:active{transform:scale(.96)}
+.fab svg{width:24px;height:24px;fill:currentColor}
+
+/* Bottom sheet */
+.scrim{position:fixed;inset:0;background:rgba(10,30,60,.38);opacity:0;pointer-events:none;transition:opacity .2s;z-index:10}
+.scrim.open{opacity:1;pointer-events:auto}
+.sheet{
+  position:fixed;left:0;right:0;bottom:0;z-index:11;margin:0 auto;max-width:720px;
+  background:#F8FBFF;border-radius:28px 28px 0 0;padding:12px 20px calc(20px + var(--sab));
+  max-height:92dvh;overflow-y:auto;
+  transform:translateY(105%);transition:transform .28s cubic-bezier(.2,0,0,1);
+  box-shadow:0 -4px 24px rgba(10,30,60,.18);
+}
+.sheet.open{transform:none}
+.handle{width:36px;height:4px;border-radius:2px;background:var(--outline);margin:0 auto 14px}
+.sheet h3{margin:0 0 14px;font-size:22px;font-weight:500}
+.field{display:block;margin-bottom:12px}
+.field span{display:block;font-size:12.5px;color:var(--muted);margin:0 0 4px 4px}
+.field input,.field textarea{
+  width:100%;font:inherit;font-size:16px;color:var(--text);background:#fff;
+  border:1.5px solid var(--outline);border-radius:16px;padding:14px 16px;resize:none;
+}
+.field textarea{min-height:150px}
+.field input:focus,.field textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(47,128,214,.18)}
+.actions{display:flex;align-items:center;gap:8px;margin-top:6px}
+.actions .grow{flex:1}
+.btn{height:44px;padding:0 22px;border-radius:22px;font-weight:500;font-size:15px}
+.btn.text{color:var(--primary)}
+.btn.text:active{background:var(--container)}
+.btn.danger{color:var(--danger)}
+.btn.filled{background:var(--primary);color:var(--on-primary)}
+.btn.filled:active{filter:brightness(.92)}
+
+/* Menu */
+.menu{
+  position:absolute;right:12px;top:calc(var(--sat) + 60px);z-index:12;min-width:200px;padding:8px 0;
+  background:#fff;border-radius:16px;box-shadow:0 4px 18px rgba(10,30,60,.2);display:none;
+}
+.menu.open{display:block}
+.menu button{display:block;width:100%;text-align:left;padding:13px 20px;font-size:15px}
+.menu button:active{background:var(--container)}
+
+/* Snackbar */
+.snack{
+  position:fixed;left:16px;right:16px;bottom:calc(92px + var(--sab));z-index:20;max-width:480px;margin:0 auto;
+  background:#1E3148;color:#fff;border-radius:14px;padding:6px 8px 6px 18px;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;
+  opacity:0;transform:translateY(8px);pointer-events:none;transition:.2s;
+}
+.snack.show{opacity:1;transform:none;pointer-events:auto}
+.snack button{color:#9CCBFF;font-weight:500;padding:10px 12px;border-radius:10px}
+
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="bar">
+      <h1>Dental notes</h1>
+      <button class="icon-btn" id="menuBtn" aria-label="More options" aria-haspopup="true">
+        <svg viewBox="0 0 24 24"><path d="M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg>
+      </button>
+    </div>
+    <nav class="tabs" id="tabs" role="tablist" aria-label="Note categories"></nav>
+  </header>
+
+  <div class="menu" id="menu" role="menu">
+    <button role="menuitem" id="exportBtn">Back up notes</button>
+    <button role="menuitem" id="importBtn">Restore from backup</button>
+  </div>
+  <input type="file" id="importFile" accept="application/json,.json" hidden>
+
+  <main id="main" role="tabpanel"></main>
+</div>
+
+<button class="fab" id="fab">
+  <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+  Add note
+</button>
+
+<div class="scrim" id="scrim"></div>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" aria-hidden="true">
+  <div class="handle"></div>
+  <h3 id="sheetTitle">New note</h3>
+  <label class="field"><span>Title (optional)</span><input id="fTitle" type="text" autocomplete="off" maxlength="120"></label>
+  <label class="field"><span>Note</span><textarea id="fBody"></textarea></label>
+  <div class="actions">
+    <button class="btn danger" id="delBtn" hidden>Delete</button>
+    <span class="grow"></span>
+    <button class="btn text" id="cancelBtn">Cancel</button>
+    <button class="btn filled" id="saveBtn">Save note</button>
+  </div>
+</section>
+
+<div class="snack" id="snack" role="status" aria-live="polite"><span id="snackMsg"></span><button id="snackAct" hidden></button></div>
+
+<script>
+(function(){
+  'use strict';
+  var TABS=[
+    {id:'filling',label:'Filling'},
+    {id:'extractions',label:'Extractions'},
+    {id:'scaling',label:'Scaling'},
+    {id:'checkup',label:'Dental check up'},
+    {id:'sealants',label:'Fissure sealants'}
+  ];
+  var KEY='dental-notes-v1';
+  var state={notes:[],tab:'filling'};
+  var editingId=null, lastDeleted=null, snackTimer=null;
+
+  var $=function(id){return document.getElementById(id)};
+  var tabsEl=$('tabs'), mainEl=$('main'), sheet=$('sheet'), scrim=$('scrim');
+
+  function load(){
+    try{
+      var r=JSON.parse(localStorage.getItem(KEY));
+      if(r&&Array.isArray(r.notes)) state.notes=r.notes;
+      if(r&&TABS.some(function(t){return t.id===r.tab})) state.tab=r.tab;
+    }catch(e){}
+  }
+  function save(){
+    try{localStorage.setItem(KEY,JSON.stringify({notes:state.notes,tab:state.tab}))}
+    catch(e){toast('Could not save. Storage may be full or blocked.')}
+  }
+  function tabLabel(id){return TABS.filter(function(t){return t.id===id})[0].label}
+  function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+  function fmt(ts){
+    var d=new Date(ts);
+    return d.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})+', '+
+           d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
+  }
+
+  function renderTabs(){
+    tabsEl.textContent='';
+    TABS.forEach(function(t){
+      var n=state.notes.filter(function(x){return x.tab===t.id}).length;
+      var b=document.createElement('button');
+      b.className='tab'; b.setAttribute('role','tab'); b.id='tab-'+t.id;
+      b.setAttribute('aria-selected',String(t.id===state.tab));
+      b.appendChild(document.createTextNode(t.label));
+      if(n){var c=document.createElement('span');c.className='count';c.textContent=n;b.appendChild(c)}
+      b.addEventListener('click',function(){state.tab=t.id;save();render();});
+      tabsEl.appendChild(b);
+    });
+    var active=$('tab-'+state.tab);
+    if(active&&active.scrollIntoView) active.scrollIntoView({inline:'center',block:'nearest'});
+  }
+
+  function renderList(){
+    mainEl.setAttribute('aria-labelledby','tab-'+state.tab);
+    mainEl.textContent='';
+    var items=state.notes.filter(function(n){return n.tab===state.tab})
+      .sort(function(a,b){return b.updated-a.updated});
+    if(!items.length){
+      var e=document.createElement('div');e.className='empty';
+      e.innerHTML='<div class="blob"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg></div><strong></strong><span>Tap Add note to write the first one.</span>';
+      e.querySelector('strong').textContent='No '+tabLabel(state.tab).toLowerCase()+' notes yet';
+      mainEl.appendChild(e);return;
+    }
+    var ul=document.createElement('ul');ul.className='list';
+    items.forEach(function(n){
+      var li=document.createElement('li');
+      var b=document.createElement('button');b.className='note';
+      if(n.title){var h=document.createElement('h2');h.textContent=n.title;b.appendChild(h)}
+      if(n.body){var p=document.createElement('p');p.textContent=n.body;b.appendChild(p)}
+      var t=document.createElement('time');t.textContent=fmt(n.updated);b.appendChild(t);
+      b.addEventListener('click',function(){openSheet(n)});
+      li.appendChild(b);ul.appendChild(li);
+    });
+    mainEl.appendChild(ul);
+  }
+  function render(){renderTabs();renderList()}
+
+  /* Sheet */
+  function openSheet(note){
+    editingId=note?note.id:null;
+    $('sheetTitle').textContent=(note?'Edit ':'New ')+tabLabel(note?note.tab:state.tab).toLowerCase()+' note';
+    $('fTitle').value=note?note.title||'':'';
+    $('fBody').value=note?note.body||'':'';
+    $('delBtn').hidden=!note;
+    scrim.classList.add('open');sheet.classList.add('open');sheet.setAttribute('aria-hidden','false');
+    if(!note) setTimeout(function(){$('fBody').focus()},250);
+  }
+  function closeSheet(){
+    scrim.classList.remove('open');sheet.classList.remove('open');sheet.setAttribute('aria-hidden','true');
+    sheet.style.bottom='0px';
+    if(document.activeElement&&document.activeElement.blur) document.activeElement.blur();
+  }
+  function saveNote(){
+    var title=$('fTitle').value.trim(), body=$('fBody').value.trim();
+    if(!title&&!body){$('fBody').focus();return}
+    var now=Date.now();
+    if(editingId){
+      state.notes.forEach(function(n){if(n.id===editingId){n.title=title;n.body=body;n.updated=now}});
+    }else{
+      state.notes.push({id:uid(),tab:state.tab,title:title,body:body,created:now,updated:now});
+    }
+    save();closeSheet();render();
+  }
+  function deleteNote(){
+    var i=state.notes.findIndex(function(n){return n.id===editingId});
+    if(i<0)return;
+    lastDeleted=state.notes.splice(i,1)[0];
+    save();closeSheet();render();
+    toast('Note deleted','Undo',function(){
+      if(lastDeleted){state.notes.push(lastDeleted);lastDeleted=null;save();render();}
+    });
+  }
+
+  /* Snackbar */
+  function toast(msg,actLabel,act){
+    var s=$('snack'),a=$('snackAct');
+    $('snackMsg').textContent=msg;
+    a.hidden=!actLabel;
+    if(actLabel){a.textContent=actLabel;a.onclick=function(){act();s.classList.remove('show')}}
+    s.classList.add('show');
+    clearTimeout(snackTimer);
+    snackTimer=setTimeout(function(){s.classList.remove('show')},5000);
+  }
+
+  /* Backup */
+  function exportNotes(){
+    var blob=new Blob([JSON.stringify({app:'dental-notes',notes:state.notes},null,2)],{type:'application/json'});
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download='dental-notes-'+new Date().toISOString().slice(0,10)+'.json';
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+  }
+  function importNotes(file){
+    var r=new FileReader();
+    r.onload=function(){
+      try{
+        var data=JSON.parse(r.result),added=0;
+        if(!data||!Array.isArray(data.notes))throw 0;
+        data.notes.forEach(function(n){
+          if(n&&n.id&&TABS.some(function(t){return t.id===n.tab})&&!state.notes.some(function(x){return x.id===n.id})){
+            state.notes.push({id:String(n.id),tab:n.tab,title:String(n.title||''),body:String(n.body||''),
+              created:+n.created||Date.now(),updated:+n.updated||Date.now()});added++;
+          }
+        });
+        save();render();toast(added?('Restored '+added+' note'+(added>1?'s':'')):'No new notes found in that file');
+      }catch(e){toast('That file is not a valid backup')}
+    };
+    r.readAsText(file);
+  }
+
+  /* Events */
+  $('fab').addEventListener('click',function(){openSheet(null)});
+  $('saveBtn').addEventListener('click',saveNote);
+  $('cancelBtn').addEventListener('click',closeSheet);
+  $('delBtn').addEventListener('click',deleteNote);
+  scrim.addEventListener('click',closeSheet);
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'){closeSheet();$('menu').classList.remove('open')}
+  });
+  $('menuBtn').addEventListener('click',function(e){e.stopPropagation();$('menu').classList.toggle('open')});
+  document.addEventListener('click',function(){$('menu').classList.remove('open')});
+  $('exportBtn').addEventListener('click',exportNotes);
+  $('importBtn').addEventListener('click',function(){$('importFile').click()});
+  $('importFile').addEventListener('change',function(e){
+    if(e.target.files[0])importNotes(e.target.files[0]);e.target.value='';
+  });
+
+  /* Keep the sheet above the iPhone keyboard */
+  if(window.visualViewport){
+    var vv=window.visualViewport;
+    var adjust=function(){
+      var kb=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);
+      sheet.style.bottom=kb+'px';
+      sheet.style.maxHeight=(vv.height*0.92)+'px';
+    };
+    vv.addEventListener('resize',adjust);vv.addEventListener('scroll',adjust);
+  }
+
+  load();render();
+
+  if('serviceWorker' in navigator){
+    window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
+  }
+})();
+</script>
+</body>
+</html>
