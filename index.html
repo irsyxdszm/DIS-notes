@@ -152,21 +152,45 @@ main{flex:1;padding:16px 16px calc(112px + var(--sab))}
 
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.titles{min-width:0}
+.right{display:flex;align-items:center}
+.status{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);padding:2px 0;margin-top:1px;text-align:left}
+.status::before{content:"";width:8px;height:8px;border-radius:50%;background:#8FA3B8;flex:0 0 auto}
+.status.ok::before{background:#2E9E6B}
+.status.busy::before{background:var(--primary)}
+.status.err{color:var(--danger)}
+.status.err::before{background:var(--danger)}
+.spin svg{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(-360deg)}}
+.hint{margin:-6px 0 14px;font-size:13.5px;color:var(--muted)}
+.error{margin:0 0 8px 4px;font-size:13.5px;color:var(--danger);min-height:0}
+.error:empty{display:none}
+.btn:disabled{opacity:.6}
 </style>
 </head>
 <body>
 <div class="app">
   <header class="top">
     <div class="bar">
-      <h1>Dental notes</h1>
-      <button class="icon-btn" id="menuBtn" aria-label="More options" aria-haspopup="true">
-        <svg viewBox="0 0 24 24"><path d="M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg>
-      </button>
+      <div class="titles">
+        <h1>Dental notes</h1>
+        <button class="status off" id="status" type="button"></button>
+      </div>
+      <div class="right">
+        <button class="icon-btn" id="syncBtn" aria-label="Sync now">
+          <svg viewBox="0 0 24 24"><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg>
+        </button>
+        <button class="icon-btn" id="menuBtn" aria-label="More options" aria-haspopup="true">
+          <svg viewBox="0 0 24 24"><path d="M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg>
+        </button>
+      </div>
     </div>
     <nav class="tabs" id="tabs" role="tablist" aria-label="Note categories"></nav>
   </header>
 
   <div class="menu" id="menu" role="menu">
+    <button role="menuitem" id="settingsBtn">Sync settings</button>
     <button role="menuitem" id="exportBtn">Back up notes</button>
     <button role="menuitem" id="importBtn">Restore from backup</button>
   </div>
@@ -184,13 +208,29 @@ main{flex:1;padding:16px 16px calc(112px + var(--sab))}
 <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" aria-hidden="true">
   <div class="handle"></div>
   <h3 id="sheetTitle">New note</h3>
+  <p class="hint">Saves automatically as you type.</p>
   <label class="field"><span>Title (optional)</span><input id="fTitle" type="text" autocomplete="off" maxlength="120"></label>
   <label class="field"><span>Note</span><textarea id="fBody"></textarea></label>
   <div class="actions">
     <button class="btn danger" id="delBtn" hidden>Delete</button>
     <span class="grow"></span>
-    <button class="btn text" id="cancelBtn">Cancel</button>
-    <button class="btn filled" id="saveBtn">Save note</button>
+    <button class="btn filled" id="doneBtn">Done</button>
+  </div>
+</section>
+
+<section class="sheet" id="setSheet" role="dialog" aria-modal="true" aria-labelledby="setTitle" aria-hidden="true">
+  <div class="handle"></div>
+  <h3 id="setTitle">Sync with GitHub</h3>
+  <p class="hint">Use a <b>private</b> repository just for your notes. The token stays on this device only.</p>
+  <label class="field"><span>GitHub username</span><input id="sOwner" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
+  <label class="field"><span>Private repository name</span><input id="sRepo" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
+  <label class="field"><span>Access token</span><input id="sToken" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
+  <p class="error" id="sError" role="alert"></p>
+  <div class="actions">
+    <button class="btn danger" id="sOff" hidden>Turn off</button>
+    <span class="grow"></span>
+    <button class="btn text" id="sCancel">Cancel</button>
+    <button class="btn filled" id="sSave">Save and sync</button>
   </div>
 </section>
 
@@ -206,32 +246,40 @@ main{flex:1;padding:16px 16px calc(112px + var(--sab))}
     {id:'checkup',label:'Dental check up'},
     {id:'sealants',label:'Fissure sealants'}
   ];
-  var KEY='dental-notes-v1';
-  var state={notes:[],tab:'filling'};
-  var editingId=null, lastDeleted=null, snackTimer=null;
+  var KEY='dental-notes-v1', CKEY='dental-notes-sync-v1';
+  var state={notes:[],deleted:{},tab:'filling'};
+  var cfg={owner:'',repo:'',token:''};
+  var editingId=null, editingTab=null, lastDeleted=null, snackTimer=null;
+  var syncing=false, again=false, syncTimer=null, retryTimer=null, lastError='';
 
   var $=function(id){return document.getElementById(id)};
-  var tabsEl=$('tabs'), mainEl=$('main'), sheet=$('sheet'), scrim=$('scrim');
+  var tabsEl=$('tabs'), mainEl=$('main'), sheet=$('sheet'), setSheet=$('setSheet'), scrim=$('scrim');
 
+  /* ---------- local storage ---------- */
   function load(){
     try{
       var r=JSON.parse(localStorage.getItem(KEY));
       if(r&&Array.isArray(r.notes)) state.notes=r.notes;
+      if(r&&r.deleted&&typeof r.deleted==='object') state.deleted=r.deleted;
       if(r&&TABS.some(function(t){return t.id===r.tab})) state.tab=r.tab;
     }catch(e){}
+    try{var c=JSON.parse(localStorage.getItem(CKEY));if(c&&c.token)cfg=c}catch(e){}
   }
-  function save(){
-    try{localStorage.setItem(KEY,JSON.stringify({notes:state.notes,tab:state.tab}))}
-    catch(e){toast('Could not save. Storage may be full or blocked.')}
+  function persist(){
+    try{localStorage.setItem(KEY,JSON.stringify({notes:state.notes,deleted:state.deleted,tab:state.tab}))}
+    catch(e){toast('Could not save on this device. Storage may be full or blocked.')}
   }
+  function save(){persist();scheduleSync()}
   function tabLabel(id){return TABS.filter(function(t){return t.id===id})[0].label}
   function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+  function findNote(id){return state.notes.filter(function(n){return n.id===id})[0]}
   function fmt(ts){
     var d=new Date(ts);
     return d.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})+', '+
            d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
   }
 
+  /* ---------- rendering ---------- */
   function renderTabs(){
     tabsEl.textContent='';
     TABS.forEach(function(t){
@@ -241,13 +289,12 @@ main{flex:1;padding:16px 16px calc(112px + var(--sab))}
       b.setAttribute('aria-selected',String(t.id===state.tab));
       b.appendChild(document.createTextNode(t.label));
       if(n){var c=document.createElement('span');c.className='count';c.textContent=n;b.appendChild(c)}
-      b.addEventListener('click',function(){state.tab=t.id;save();render();});
+      b.addEventListener('click',function(){state.tab=t.id;persist();render();});
       tabsEl.appendChild(b);
     });
     var active=$('tab-'+state.tab);
     if(active&&active.scrollIntoView) active.scrollIntoView({inline:'center',block:'nearest'});
   }
-
   function renderList(){
     mainEl.setAttribute('aria-labelledby','tab-'+state.tab);
     mainEl.textContent='';
@@ -273,43 +320,62 @@ main{flex:1;padding:16px 16px calc(112px + var(--sab))}
   }
   function render(){renderTabs();renderList()}
 
-  /* Sheet */
+  /* ---------- editor (auto-saves as you type) ---------- */
   function openSheet(note){
     editingId=note?note.id:null;
-    $('sheetTitle').textContent=(note?'Edit ':'New ')+tabLabel(note?note.tab:state.tab).toLowerCase()+' note';
+    editingTab=note?note.tab:state.tab;
+    $('sheetTitle').textContent=(note?'Edit ':'New ')+tabLabel(editingTab).toLowerCase()+' note';
     $('fTitle').value=note?note.title||'':'';
     $('fBody').value=note?note.body||'':'';
     $('delBtn').hidden=!note;
-    scrim.classList.add('open');sheet.classList.add('open');sheet.setAttribute('aria-hidden','false');
+    showSheet(sheet);
     if(!note) setTimeout(function(){$('fBody').focus()},250);
   }
-  function closeSheet(){
-    scrim.classList.remove('open');sheet.classList.remove('open');sheet.setAttribute('aria-hidden','true');
-    sheet.style.bottom='0px';
-    if(document.activeElement&&document.activeElement.blur) document.activeElement.blur();
+  function showSheet(s){
+    scrim.classList.add('open');s.classList.add('open');s.setAttribute('aria-hidden','false');
   }
-  function saveNote(){
-    var title=$('fTitle').value.trim(), body=$('fBody').value.trim();
-    if(!title&&!body){$('fBody').focus();return}
-    var now=Date.now();
-    if(editingId){
-      state.notes.forEach(function(n){if(n.id===editingId){n.title=title;n.body=body;n.updated=now}});
+  function onEdit(){
+    var title=$('fTitle').value.trim(), body=$('fBody').value.trim(), now=Date.now();
+    if(!editingId){
+      if(!title&&!body) return;
+      editingId=uid();
+      state.notes.push({id:editingId,tab:editingTab,title:title,body:body,created:now,updated:now});
+      $('delBtn').hidden=false;
     }else{
-      state.notes.push({id:uid(),tab:state.tab,title:title,body:body,created:now,updated:now});
+      var n=findNote(editingId); if(!n) return;
+      n.title=title;n.body=body;n.updated=now;
     }
-    save();closeSheet();render();
+    save();
+  }
+  function removeNote(id){
+    var i=state.notes.findIndex(function(n){return n.id===id});
+    if(i<0) return null;
+    var n=state.notes.splice(i,1)[0];
+    state.deleted[id]=Date.now();
+    save();
+    return n;
+  }
+  function closeSheets(){
+    if(sheet.classList.contains('open')&&editingId){
+      var n=findNote(editingId);
+      if(n&&!n.title&&!n.body) removeNote(editingId);
+    }
+    editingId=null;
+    [sheet,setSheet].forEach(function(s){s.classList.remove('open');s.setAttribute('aria-hidden','true');s.style.bottom='0px'});
+    scrim.classList.remove('open');
+    if(document.activeElement&&document.activeElement.blur) document.activeElement.blur();
+    render();
   }
   function deleteNote(){
-    var i=state.notes.findIndex(function(n){return n.id===editingId});
-    if(i<0)return;
-    lastDeleted=state.notes.splice(i,1)[0];
-    save();closeSheet();render();
-    toast('Note deleted','Undo',function(){
-      if(lastDeleted){state.notes.push(lastDeleted);lastDeleted=null;save();render();}
+    var id=editingId; editingId=null;
+    var n=id?removeNote(id):null;
+    closeSheets();
+    if(n) toast('Note deleted','Undo',function(){
+      n.updated=Date.now();delete state.deleted[n.id];state.notes.push(n);save();render();
     });
   }
 
-  /* Snackbar */
+  /* ---------- snackbar ---------- */
   function toast(msg,actLabel,act){
     var s=$('snack'),a=$('snackAct');
     $('snackMsg').textContent=msg;
@@ -317,10 +383,146 @@ main{flex:1;padding:16px 16px calc(112px + var(--sab))}
     if(actLabel){a.textContent=actLabel;a.onclick=function(){act();s.classList.remove('show')}}
     s.classList.add('show');
     clearTimeout(snackTimer);
-    snackTimer=setTimeout(function(){s.classList.remove('show')},5000);
+    snackTimer=setTimeout(function(){s.classList.remove('show')},actLabel?5000:6000);
   }
 
-  /* Backup */
+  /* ---------- GitHub sync ---------- */
+  var FILE='notes.json';
+  function configured(){return !!(cfg.owner&&cfg.repo&&cfg.token)}
+  function setStatus(text,kind,busy){
+    var s=$('status');s.textContent=text;s.className='status '+(kind||'');
+    $('syncBtn').classList.toggle('spin',!!busy);
+  }
+  function toB64(s){
+    var b=new TextEncoder().encode(s),bin='';
+    for(var i=0;i<b.length;i+=0x8000) bin+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));
+    return btoa(bin);
+  }
+  function fromB64(b){
+    var bin=atob(b.replace(/\s/g,'')),a=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++) a[i]=bin.charCodeAt(i);
+    return new TextDecoder().decode(a);
+  }
+  function gh(method,path,body){
+    return fetch('https://api.github.com/repos/'+encodeURIComponent(cfg.owner)+'/'+encodeURIComponent(cfg.repo)+path,{
+      method:method,cache:'no-store',
+      headers:{'Accept':'application/vnd.github+json','Authorization':'Bearer '+cfg.token,'X-GitHub-Api-Version':'2022-11-28'},
+      body:body?JSON.stringify(body):undefined
+    });
+  }
+  function httpError(res,writing){
+    var e=new Error('GitHub error '+res.status);e.status=res.status;
+    if(res.status===401){e.message='GitHub rejected the token. Check it or make a new one.';e.fatal=true}
+    else if(res.status===403){e.message='The token cannot write to this repo. It needs Contents: Read and write.';e.fatal=true}
+    else if(res.status===404){e.message='Repo not found. Check the username and repo name, and that the token has access to it.';e.fatal=true}
+    return e;
+  }
+  function merge(ln,ld,rn,rd){
+    var map={},del={},k;
+    [ld,rd].forEach(function(d){for(k in d){del[k]=Math.max(del[k]||0,+d[k]||0)}});
+    [ln,rn].forEach(function(list){list.forEach(function(n){
+      if(!n||!n.id) return;
+      var c=map[n.id];
+      if(!c||(+n.updated||0)>(+c.updated||0)) map[n.id]=n;
+    })});
+    var out=[],cutoff=Date.now()-180*864e5;
+    for(k in map){ if(del[k]&&del[k]>=map[k].updated) continue; out.push(map[k]); }
+    for(k in del){ if(del[k]<cutoff) delete del[k]; }
+    return {notes:out,deleted:del};
+  }
+  function serialize(m){
+    var notes=m.notes.slice().sort(function(a,b){return a.id<b.id?-1:1});
+    return JSON.stringify({notes:notes,deleted:m.deleted},null,1);
+  }
+  function scheduleSync(){
+    if(!configured()) return;
+    setStatus('Saving…','busy',true);
+    clearTimeout(syncTimer);
+    syncTimer=setTimeout(function(){sync()},1500);
+  }
+  async function sync(){
+    if(!configured()){setStatus('Sync is off. Tap to set up.','off');return true}
+    if(syncing){again=true;return true}
+    syncing=true;clearTimeout(retryTimer);setStatus('Syncing…','busy',true);
+    var ok=true;
+    try{
+      var done=false;
+      for(var attempt=0;attempt<4&&!done;attempt++){
+        var res=await gh('GET','/contents/'+FILE);
+        var rem={notes:[],deleted:{}},sha=null,remText='';
+        if(res.status===200){
+          var j=await res.json();sha=j.sha;remText=fromB64(j.content);
+          try{var r=JSON.parse(remText);rem.notes=Array.isArray(r.notes)?r.notes:[];rem.deleted=r.deleted||{}}
+          catch(e){var pe=new Error('notes.json on GitHub is damaged. Fix or delete it, then sync again.');pe.fatal=true;throw pe}
+        }else if(res.status!==404){throw httpError(res)}
+        var m=merge(state.notes,state.deleted,rem.notes,rem.deleted);
+        state.notes=m.notes;state.deleted=m.deleted;persist();
+        var text=serialize(m);
+        if(sha&&text===remText){done=true;break}
+        var body={message:'Update notes',content:toB64(text)};
+        if(sha) body.sha=sha;
+        var put=await gh('PUT','/contents/'+FILE,body);
+        if(put.status===200||put.status===201){done=true}
+        else if(put.status===409||put.status===422){continue}
+        else throw httpError(put,true);
+      }
+      if(!done) throw new Error('Could not save because the file kept changing. Trying again soon.');
+      lastError='';
+      setStatus('All changes saved','ok');
+      if(!sheet.classList.contains('open')) render();
+    }catch(e){
+      ok=false;
+      if(e instanceof TypeError){
+        lastError=navigator.onLine?'Could not reach GitHub.':'You are offline.';
+        setStatus(navigator.onLine?'Could not reach GitHub':'Offline. Saved on this device.','err');
+      }else{
+        lastError=e.message;setStatus('Sync problem. Tap for details.','err');
+      }
+      if(!e.fatal){retryTimer=setTimeout(function(){sync()},30000)}
+    }
+    syncing=false;
+    $('syncBtn').classList.toggle('spin',false);
+    if(again){again=false;sync()}
+    return ok;
+  }
+
+  /* ---------- sync settings ---------- */
+  function openSettings(){
+    $('sOwner').value=cfg.owner||'';$('sRepo').value=cfg.repo||'';$('sToken').value=cfg.token||'';
+    $('sOff').hidden=!configured();$('sError').textContent='';
+    showSheet(setSheet);
+  }
+  async function saveSettings(){
+    var o=$('sOwner').value.trim(),r=$('sRepo').value.trim(),t=$('sToken').value.trim(),err=$('sError');
+    err.textContent='';
+    if(!o||!r||!t){err.textContent='Fill in all three fields.';return}
+    var btn=$('sSave');btn.disabled=true;btn.textContent='Checking…';
+    try{
+      var res=await fetch('https://api.github.com/repos/'+encodeURIComponent(o)+'/'+encodeURIComponent(r),{
+        cache:'no-store',headers:{'Accept':'application/vnd.github+json','Authorization':'Bearer '+t}});
+      if(res.status===401) throw new Error('GitHub rejected the token. Check it or make a new one.');
+      if(res.status===404) throw new Error('Repo not found. Check the username and repo name, and that the token can access it.');
+      if(!res.ok) throw new Error('GitHub error '+res.status);
+      var info=await res.json();
+      if(info.private!==true) throw new Error('This repo is public, so your notes would be visible to everyone. Use a private repo.');
+      cfg={owner:o,repo:r,token:t};
+      localStorage.setItem(CKEY,JSON.stringify(cfg));
+      closeSheets();
+      var ok=await sync();
+      toast(ok?'Sync is on':lastError);
+    }catch(e){
+      err.textContent=(e instanceof TypeError)?'Could not reach GitHub. Check your connection.':e.message;
+    }
+    btn.disabled=false;btn.textContent='Save and sync';
+  }
+  function turnOffSync(){
+    cfg={owner:'',repo:'',token:''};
+    try{localStorage.removeItem(CKEY)}catch(e){}
+    closeSheets();setStatus('Sync is off. Tap to set up.','off');
+    toast('Sync turned off. Notes stay on this device.');
+  }
+
+  /* ---------- backup ---------- */
   function exportNotes(){
     var blob=new Blob([JSON.stringify({app:'dental-notes',notes:state.notes},null,2)],{type:'application/json'});
     var a=document.createElement('a');
@@ -336,7 +538,7 @@ main{flex:1;padding:16px 16px calc(112px + var(--sab))}
         var data=JSON.parse(r.result),added=0;
         if(!data||!Array.isArray(data.notes))throw 0;
         data.notes.forEach(function(n){
-          if(n&&n.id&&TABS.some(function(t){return t.id===n.tab})&&!state.notes.some(function(x){return x.id===n.id})){
+          if(n&&n.id&&TABS.some(function(t){return t.id===n.tab})&&!findNote(String(n.id))){
             state.notes.push({id:String(n.id),tab:n.tab,title:String(n.title||''),body:String(n.body||''),
               created:+n.created||Date.now(),updated:+n.updated||Date.now()});added++;
           }
@@ -347,35 +549,53 @@ main{flex:1;padding:16px 16px calc(112px + var(--sab))}
     r.readAsText(file);
   }
 
-  /* Events */
+  /* ---------- events ---------- */
   $('fab').addEventListener('click',function(){openSheet(null)});
-  $('saveBtn').addEventListener('click',saveNote);
-  $('cancelBtn').addEventListener('click',closeSheet);
+  $('fTitle').addEventListener('input',onEdit);
+  $('fBody').addEventListener('input',onEdit);
+  $('doneBtn').addEventListener('click',closeSheets);
   $('delBtn').addEventListener('click',deleteNote);
-  scrim.addEventListener('click',closeSheet);
+  scrim.addEventListener('click',closeSheets);
   document.addEventListener('keydown',function(e){
-    if(e.key==='Escape'){closeSheet();$('menu').classList.remove('open')}
+    if(e.key==='Escape'){closeSheets();$('menu').classList.remove('open')}
   });
   $('menuBtn').addEventListener('click',function(e){e.stopPropagation();$('menu').classList.toggle('open')});
   document.addEventListener('click',function(){$('menu').classList.remove('open')});
+  $('settingsBtn').addEventListener('click',openSettings);
   $('exportBtn').addEventListener('click',exportNotes);
   $('importBtn').addEventListener('click',function(){$('importFile').click()});
   $('importFile').addEventListener('change',function(e){
     if(e.target.files[0])importNotes(e.target.files[0]);e.target.value='';
   });
+  $('sSave').addEventListener('click',saveSettings);
+  $('sCancel').addEventListener('click',closeSheets);
+  $('sOff').addEventListener('click',turnOffSync);
+  $('syncBtn').addEventListener('click',function(){if(configured())sync();else openSettings()});
+  $('status').addEventListener('click',function(){
+    if(!configured())openSettings();
+    else if(lastError)toast(lastError);
+    else sync();
+  });
 
-  /* Keep the sheet above the iPhone keyboard */
+  document.addEventListener('visibilitychange',function(){if(!document.hidden&&configured())sync()});
+  window.addEventListener('online',function(){if(configured())sync()});
+  setInterval(function(){
+    if(!document.hidden&&configured()&&!sheet.classList.contains('open')&&!setSheet.classList.contains('open'))sync();
+  },60000);
+
+  /* keep sheets above the iPhone keyboard */
   if(window.visualViewport){
     var vv=window.visualViewport;
     var adjust=function(){
       var kb=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);
-      sheet.style.bottom=kb+'px';
-      sheet.style.maxHeight=(vv.height*0.92)+'px';
+      [sheet,setSheet].forEach(function(s){s.style.bottom=kb+'px';s.style.maxHeight=(vv.height*0.92)+'px'});
     };
     vv.addEventListener('resize',adjust);vv.addEventListener('scroll',adjust);
   }
 
   load();render();
+  if(configured()){setStatus('Syncing…','busy',true);sync()}
+  else setStatus('Sync is off. Tap to set up.','off');
 
   if('serviceWorker' in navigator){
     window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});

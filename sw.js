@@ -1,5 +1,5 @@
-// Bump this version number whenever you change any file, so phones pick up the update.
-const CACHE = 'dental-notes-v1';
+// Network first: when you are online you always get the latest version, offline falls back to the saved copy.
+const CACHE = 'dental-notes-v2';
 const FILES = [
   './',
   './index.html',
@@ -23,8 +23,15 @@ self.addEventListener('activate', e => {
 });
 
 self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET') return;
+  const req = e.request;
+  if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return; // never touch GitHub API calls
   e.respondWith(
-    caches.match(e.request).then(hit => hit || fetch(e.request).catch(() => caches.match('./index.html')))
+    fetch(req)
+      .then(res => {
+        const copy = res.clone();
+        caches.open(CACHE).then(c => c.put(req, copy));
+        return res;
+      })
+      .catch(() => caches.match(req).then(hit => hit || caches.match('./index.html')))
   );
 });
