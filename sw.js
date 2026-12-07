@@ -1,5 +1,5 @@
 // Network first: when you are online you always get the latest version, offline falls back to the saved copy.
-const CACHE = 'dental-notes-v8';
+const CACHE = 'dental-notes-v9';
 const FILES = [
   './',
   './index.html',
