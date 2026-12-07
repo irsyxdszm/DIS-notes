@@ -8,6 +8,7 @@
 <meta name="color-scheme" content="light">
 <meta name="description" content="Quick notes for filling, extractions, scaling, check ups and fissure sealants.">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="icons/logo.png" as="image">
 <link rel="preload" href="fonts/school-notes.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -311,7 +312,7 @@ main{flex:1;padding:12px 16px calc(112px + var(--sab))}
   .tabs::before{
     font-family:var(--font-hand);font-size:30px;font-weight:400;letter-spacing:.3px;
     height:48px;line-height:48px;padding-left:62px;border-radius:0;margin:0 0 24px 6px;
-    background:url(icons/logo.svg) no-repeat 0 0/48px 48px;
+    background:url(icons/logo.png) no-repeat 0 center/46px 46px;
   }
   .page-title{font-size:50px;line-height:1.05}
 }
@@ -388,12 +389,32 @@ mark{background:rgba(15,150,156,.22);color:inherit;border-radius:4px;padding:0 1
 .range span{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);margin-bottom:4px}
 .range em{font-style:normal;opacity:.8}
 .range input{width:100%;accent-color:var(--c4)}
+
+/* ---------- new logo on loading screen ---------- */
+.s-logo img{width:96px;height:96px;object-fit:contain;animation:logoPop .9s cubic-bezier(.2,.8,.2,1) .25s both}
+@keyframes logoPop{from{opacity:0;transform:scale(.78);filter:blur(10px)}to{opacity:1;transform:none;filter:blur(0)}}
+
+/* ---------- manage tabs ---------- */
+.tab-rows{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-direction:column;gap:8px;max-height:52dvh;overflow-y:auto}
+.tab-row{display:flex;align-items:center;gap:2px;padding:6px 6px 6px 8px;border-radius:18px;background:rgba(255,255,255,.82);border:1px solid rgba(5,22,26,.07)}
+.tab-row.dragging{opacity:.45}
+.tab-row.over{box-shadow:0 0 0 2px var(--c4)}
+.grip{display:none;place-items:center;width:26px;color:#9DB1BC;cursor:grab}
+@media (hover:hover) and (pointer:fine){.grip{display:grid}}
+.grip svg{width:20px;height:20px;fill:currentColor}
+.row-name{flex:1;text-align:left;padding:6px 8px;min-width:0}
+.row-name b{display:block;font-weight:500;color:var(--c1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row-name small{display:block;color:var(--muted);font-size:13px}
+.row-btn{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:var(--c6);flex:0 0 auto}
+.row-btn svg{width:22px;height:22px;fill:currentColor}
+.row-btn:hover:not(:disabled),.row-btn:active:not(:disabled){background:rgba(15,150,156,.12);color:var(--c3)}
+.row-btn:disabled{opacity:.25;cursor:default}
 @media (prefers-reduced-motion:reduce){
   *{transition:none!important}
   .aurora i{animation:none!important}
   .s-tooth{animation:none;stroke-dashoffset:0}
   .s-fill{animation:none;opacity:1}
-  .s-shine,.s-logo{animation:none!important}
+  .s-shine,.s-logo,.s-logo img{animation:none!important}
   .s-name,.s-bar{animation:none;opacity:1}
   .s-bar i{animation:none;transform:none}
 }
@@ -405,14 +426,7 @@ mark{background:rgba(15,150,156,.22);color:inherit;border-radius:4px;padding:0 1
   <div class="aurora"><i></i><i></i><i></i></div>
   <div class="s-center">
     <div class="s-logo">
-      <svg viewBox="0 0 54 64">
-        <defs>
-          <linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0C7075"/><stop offset="1" stop-color="#0F969C"/></linearGradient>
-          <linearGradient id="sf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0F969C" stop-opacity=".30"/><stop offset="1" stop-color="#6DA5C0" stop-opacity=".22"/></linearGradient>
-        </defs>
-        <path class="s-fill" d="M27 13C24 11 20 9 16 9C9 9 5 14 5 21C5 28 9 33 10 41C11 49 12 56 16.5 56C21 56 21.5 45 24 40C25 38 26 37.5 27 37.5C28 37.5 29 38 30 40C32.5 45 33 56 37.5 56C42 56 43 49 44 41C45 33 49 28 49 21C49 14 45 9 38 9C34 9 30 11 27 13Z"/>
-        <path class="s-tooth" pathLength="1" d="M27 13C24 11 20 9 16 9C9 9 5 14 5 21C5 28 9 33 10 41C11 49 12 56 16.5 56C21 56 21.5 45 24 40C25 38 26 37.5 27 37.5C28 37.5 29 38 30 40C32.5 45 33 56 37.5 56C42 56 43 49 44 41C45 33 49 28 49 21C49 14 45 9 38 9C34 9 30 11 27 13Z"/>
-      </svg>
+      <img src="icons/logo.png" alt="" width="640" height="640">
       <span class="s-shine"></span>
     </div>
     <div class="s-name">Dental <span>notes</span></div>
@@ -447,6 +461,7 @@ mark{background:rgba(15,150,156,.22);color:inherit;border-radius:4px;padding:0 1
   </header>
 
   <div class="menu" id="menu" role="menu">
+    <button role="menuitem" id="tabsBtn">Manage tabs</button>
     <button role="menuitem" id="tplBtn">Templates</button>
     <button role="menuitem" id="wallBtn">Wallpaper</button>
     <button role="menuitem" id="settingsBtn">Sync settings</button>
@@ -471,7 +486,7 @@ mark{background:rgba(15,150,156,.22);color:inherit;border-radius:4px;padding:0 1
     <h3 id="sheetTitle">New note</h3>
     <button class="icon-btn pin-btn" id="pinBtn" type="button" aria-pressed="false" aria-label="Pin note" title="Pin to top"><svg viewBox="0 0 24 24"><path d="M16 9V4h1c.55 0 1-.45 1-1s-.45-1-1-1H7c-.55 0-1 .45-1 1s.45 1 1 1h1v5c0 1.66-1.34 3-3 3v2h5.97v7l1 1 1-1v-7H19v-2c-1.66 0-3-1.34-3-3z"/></svg></button>
   </div>
-  <p class="hint">Saves automatically as you type.</p>
+  <p class="hint" id="edHint">Saves automatically as you type.</p>
   <div class="tpl" id="tplBox" hidden><span class="tpl-label">Start from a template</span><div class="chips" id="tplChips"></div></div>
   <label class="field"><span>Title (optional)</span><input id="fTitle" type="text" autocomplete="off" maxlength="120"></label>
   <label class="field"><span>Note</span><textarea id="fBody"></textarea></label>
@@ -544,22 +559,48 @@ mark{background:rgba(15,150,156,.22);color:inherit;border-radius:4px;padding:0 1
   </div>
 </section>
 
+<section class="sheet" id="tabsSheet" role="dialog" aria-modal="true" aria-labelledby="tabsTitle" aria-hidden="true">
+  <div class="handle"></div>
+  <h3 id="tabsTitle">Manage tabs</h3>
+  <div id="tabsList">
+    <p class="hint">Use the arrows to reorder (or drag on a computer). Tap a tab to rename or delete it. Tabs are shared with everyone who syncs.</p>
+    <ul class="tab-rows" id="tabRows"></ul>
+    <div class="actions">
+      <button class="btn text" id="tabAdd">+ New tab</button>
+      <span class="grow"></span>
+      <button class="btn filled" id="tabsDone">Done</button>
+    </div>
+  </div>
+  <div id="tabForm" hidden>
+    <label class="field"><span>Tab name</span><input id="tabName" type="text" maxlength="40" autocomplete="off"></label>
+    <p class="error" id="tabErr" role="alert"></p>
+    <div class="actions">
+      <button class="btn danger" id="tabDel" hidden>Delete tab</button>
+      <span class="grow"></span>
+      <button class="btn text" id="tabBack">Back</button>
+      <button class="btn filled" id="tabSave">Save</button>
+    </div>
+  </div>
+</section>
+
 <div class="snack" id="snack" role="status" aria-live="polite"><span id="snackMsg"></span><button id="snackAct" hidden></button></div>
 
 <script>
 (function(){
   'use strict';
-  var TABS=[
-    {id:'filling',label:'Filling'},
-    {id:'extractions',label:'Extractions'},
-    {id:'scaling',label:'Scaling'},
-    {id:'checkup',label:'Dental check up'},
-    {id:'sealants',label:'Fissure sealants'}
+  var TAB_SEEDS=[
+    {id:'filling',name:'Filling',order:1},
+    {id:'extractions',name:'Extractions',order:2},
+    {id:'rct',name:'Root Canal Treatment',order:3},
+    {id:'scaling',name:'Scaling',order:4},
+    {id:'checkup',name:'Dental check up',order:5},
+    {id:'sealants',name:'Fissure sealants',order:6}
   ];
   var KEY='dental-notes-v1', CKEY='dental-notes-sync-v1', WKEY='dental-notes-wall-v1';
   var SEEDS=[
     {id:'seed-filling',tab:'filling',name:'Composite filling',body:'1. Check up done\n2. OHI given\n3. Caries free done on \n4. CR done, high bite checked.\n5. Polishing done.'},
     {id:'seed-extractions',tab:'extractions',name:'Simple extraction',body:'Tooth: \nIndication: \nAnaesthesia: \nProcedure: \nPost-op instructions given: \nReview: '},
+    {id:'seed-rct',tab:'rct',name:'Root canal treatment',body:'Tooth: \nDiagnosis: \nAnaesthesia: \nAccess opening: \nWorking length: \nCanals found: \nInstrumentation and irrigation: \nObturation: \nRestoration / next visit: '},
     {id:'seed-scaling',tab:'scaling',name:'Scaling and polishing',body:'1. OHI given\n2. Scaling done\n3. Polishing done\n4. Review in: '},
     {id:'seed-checkup',tab:'checkup',name:'Routine check up',body:'Complaint: \nFindings: \nPlan: \nOHI given: \nNext visit: '},
     {id:'seed-sealants',tab:'sealants',name:'Fissure sealant',body:'Teeth sealed: \nMaterial: \nIsolation: \nOcclusion checked: \nReview: '}
@@ -572,7 +613,7 @@ mark{background:rgba(15,150,156,.22);color:inherit;border-radius:4px;padding:0 1
     {id:'sky',name:'Sky',css:'linear-gradient(160deg,#EDF5FB,#C6DFF0)'},
     {id:'lagoon',name:'Lagoon',css:'linear-gradient(160deg,#DDF1F2,#A9D6DA)'}
   ];
-  var state={notes:[],templates:[],deleted:{},tab:'filling',seeded:false};
+  var state={notes:[],templates:[],tabs:[],deleted:{},tab:'filling',seedVer:0};
   var cfg={owner:'',repo:'',token:''};
   var wall={mode:'default',preset:'aurora',color:'#E4F1F5',dim:45,blur:0};
   var photoURL=null;
@@ -581,8 +622,8 @@ mark{background:rgba(15,150,156,.22);color:inherit;border-radius:4px;padding:0 1
 
   var $=function(id){return document.getElementById(id)};
   var tabsEl=$('tabs'), mainEl=$('main'), scrim=$('scrim');
-  var sheet=$('sheet'), setSheet=$('setSheet'), wallSheet=$('wallSheet'), tplSheet=$('tplSheet');
-  var SHEETS=[sheet,setSheet,wallSheet,tplSheet];
+  var sheet=$('sheet'), setSheet=$('setSheet'), wallSheet=$('wallSheet'), tplSheet=$('tplSheet'), tabsSheet=$('tabsSheet');
+  var SHEETS=[sheet,setSheet,wallSheet,tplSheet,tabsSheet];
 
   /* ---------- local storage ---------- */
   function load(){
@@ -591,25 +632,52 @@ mark{background:rgba(15,150,156,.22);color:inherit;border-radius:4px;padding:0 1
       if(r&&Array.isArray(r.notes)) state.notes=r.notes;
       if(r&&Array.isArray(r.templates)) state.templates=r.templates;
       if(r&&r.deleted&&typeof r.deleted==='object') state.deleted=r.deleted;
-      if(r&&TABS.some(function(t){return t.id===r.tab})) state.tab=r.tab;
-      if(r&&r.seeded) state.seeded=true;
+      if(r&&Array.isArray(r.tabs)) state.tabs=r.tabs;
+      if(r&&typeof r.tab==='string') state.tab=r.tab;
+      state.seedVer=(r&&+r.seedVer)||((r&&r.seeded)?1:0);
     }catch(e){}
     try{var c=JSON.parse(localStorage.getItem(CKEY));if(c&&c.token)cfg=c}catch(e){}
     try{var w=JSON.parse(localStorage.getItem(WKEY));if(w&&typeof w==='object')for(var k in wall)if(k in w)wall[k]=w[k]}catch(e){}
-    if(!state.seeded){
+    if(state.seedVer<2){
       SEEDS.forEach(function(s){
         if(!state.deleted[s.id]&&!state.templates.some(function(t){return t.id===s.id}))
           state.templates.push({id:s.id,tab:s.tab,name:s.name,body:s.body,updated:0});
       });
-      state.seeded=true;persist();
+      TAB_SEEDS.forEach(function(s){
+        if(!state.deleted[s.id]&&!state.tabs.some(function(t){return t.id===s.id}))
+          state.tabs.push({id:s.id,name:s.name,order:s.order,updated:0});
+      });
+      state.seedVer=2;persist();
     }
+    ensureTabs();
+    if(!tabExists(state.tab)) state.tab=sortedTabs()[0].id;
   }
   function persist(){
-    try{localStorage.setItem(KEY,JSON.stringify({notes:state.notes,templates:state.templates,deleted:state.deleted,tab:state.tab,seeded:state.seeded}))}
+    try{localStorage.setItem(KEY,JSON.stringify({notes:state.notes,templates:state.templates,tabs:state.tabs,deleted:state.deleted,tab:state.tab,seedVer:state.seedVer}))}
     catch(e){toast('Could not save on this device. Storage may be full or blocked.')}
   }
   function save(){persist();scheduleSync()}
-  function tabLabel(id){return TABS.filter(function(t){return t.id===id})[0].label}
+  function sortedTabs(){return state.tabs.slice().sort(function(a,b){return (+a.order||0)-(+b.order||0)||String(a.name).localeCompare(String(b.name))})}
+  function tabExists(id){return state.tabs.some(function(t){return t.id===id})}
+  function findTab(id){return state.tabs.filter(function(t){return t.id===id})[0]}
+  function tabLabel(id){var t=findTab(id);return t?t.name:'Notes'}
+  function tabsSig(){return JSON.stringify(sortedTabs().map(function(t){return [t.id,t.name]}))}
+  function ensureTabs(){
+    var have={},changed=false;
+    state.tabs.forEach(function(t){have[t.id]=1});
+    var max=state.tabs.reduce(function(m,t){return Math.max(m,+t.order||0)},0);
+    state.notes.forEach(function(n){
+      if(n&&n.tab&&!have[n.tab]){
+        var s=TAB_SEEDS.filter(function(x){return x.id===n.tab})[0];
+        state.tabs.push({id:n.tab,name:s?s.name:'Recovered notes',order:s?s.order:++max,updated:Date.now()});
+        have[n.tab]=1;changed=true;
+      }
+    });
+    if(!state.tabs.length){
+      TAB_SEEDS.forEach(function(s){state.tabs.push({id:s.id,name:s.name,order:s.order,updated:0})});changed=true;
+    }
+    return changed;
+  }
   function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
   function findNote(id){return state.notes.filter(function(n){return n.id===id})[0]}
   function findTpl(id){return state.templates.filter(function(t){return t.id===id})[0]}
@@ -622,16 +690,16 @@ mark{background:rgba(15,150,156,.22);color:inherit;border-radius:4px;padding:0 1
   function escRe(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}
 
   /* ---------- tabs ---------- */
-  var tabBtns={}, indicator=null;
+  var tabBtns={}, indicator=null, lastTabsSig='';
   function buildTabs(){
-    tabsEl.textContent='';
+    tabsEl.textContent='';tabBtns={};firstTabRender=true;lastTabsSig=tabsSig();
     indicator=document.createElement('span');
     indicator.className='indicator noanim';indicator.setAttribute('aria-hidden','true');
     tabsEl.appendChild(indicator);
-    TABS.forEach(function(t){
+    sortedTabs().forEach(function(t){
       var b=document.createElement('button');
       b.className='tab';b.setAttribute('role','tab');b.id='tab-'+t.id;
-      var l=document.createElement('span');l.textContent=t.label;b.appendChild(l);
+      var l=document.createElement('span');l.textContent=t.name;b.appendChild(l);
       var c=document.createElement('span');c.className='count';c.hidden=true;b.appendChild(c);
       b.addEventListener('click',function(){
         state.tab=t.id;$('search').value='';document.body.classList.remove('searching');persist();render();
@@ -654,8 +722,9 @@ mark{background:rgba(15,150,156,.22);color:inherit;border-radius:4px;padding:0 1
   }
   var firstTabRender=true;
   function renderTabs(){
-    TABS.forEach(function(t){
+    sortedTabs().forEach(function(t){
       var n=state.notes.filter(function(x){return x.tab===t.id}).length,o=tabBtns[t.id];
+      if(!o)return;
       o.btn.setAttribute('aria-selected',String(t.id===state.tab));
       o.count.textContent=n||'';o.count.hidden=!n;
     });
@@ -755,7 +824,7 @@ mark{background:rgba(15,150,156,.22);color:inherit;border-radius:4px;padding:0 1
     }
     var items=state.notes.filter(function(n){return n.tab===state.tab}).sort(cmp);
     if(!items.length){
-      mainEl.appendChild(emptyBox('No '+tabLabel(state.tab).toLowerCase()+' notes yet','Tap Add note to write the first one.',true));return;
+      mainEl.appendChild(emptyBox('No notes in '+tabLabel(state.tab)+' yet','Tap Add note to write the first one.',true));return;
     }
     var pinned=items.filter(function(n){return n.pinned}),rest=items.filter(function(n){return !n.pinned});
     if(pinned.length){
@@ -798,7 +867,8 @@ mark{background:rgba(15,150,156,.22);color:inherit;border-radius:4px;padding:0 1
     editingId=note?note.id:null;
     editingTab=note?note.tab:state.tab;
     editingPinned=note?!!note.pinned:false;
-    $('sheetTitle').textContent=(note?'Edit ':'New ')+tabLabel(editingTab).toLowerCase()+' note';
+    $('sheetTitle').textContent=note?'Edit note':'New note';
+    $('edHint').textContent='In '+tabLabel(editingTab)+'. Saves automatically as you type.';
     $('fTitle').value=note?note.title||'':'';
     $('fBody').value=note?note.body||'':'';
     $('delBtn').hidden=!note;
@@ -839,7 +909,7 @@ mark{background:rgba(15,150,156,.22);color:inherit;border-radius:4px;padding:0 1
     editingId=null;
     SHEETS.forEach(function(s){s.classList.remove('open');s.setAttribute('aria-hidden','true');s.style.bottom='0px'});
     scrim.classList.remove('open');
-    $('tplList').hidden=false;$('tplForm').hidden=true;
+    $('tplList').hidden=false;$('tplForm').hidden=true;$('tabsList').hidden=false;$('tabForm').hidden=true;
     if(document.activeElement&&document.activeElement.blur) document.activeElement.blur();
     render();
   }
@@ -856,7 +926,7 @@ mark{background:rgba(15,150,156,.22);color:inherit;border-radius:4px;padding:0 1
     if(!title&&!body)return;
     var name=title||body.split('\n')[0].slice(0,40);
     state.templates.push({id:uid(),tab:editingTab,name:name,body:body,updated:Date.now()});
-    save();toast('Saved as a '+tabLabel(editingTab).toLowerCase()+' template');
+    save();toast('Saved as a template for '+tabLabel(editingTab));
   }
 
   /* ---------- template manager ---------- */
@@ -868,7 +938,7 @@ mark{background:rgba(15,150,156,.22);color:inherit;border-radius:4px;padding:0 1
   function renderTplItems(){
     var ul=$('tplItems');ul.textContent='';
     var items=state.templates.filter(function(t){return t.tab===state.tab}).sort(function(a,b){return a.name.localeCompare(b.name)});
-    if(!items.length){var li=document.createElement('li');li.className='tpl-empty';li.textContent='No templates for '+tabLabel(state.tab).toLowerCase()+' yet.';ul.appendChild(li)}
+    if(!items.length){var li=document.createElement('li');li.className='tpl-empty';li.textContent='No templates for '+tabLabel(state.tab)+' yet.';ul.appendChild(li)}
     items.forEach(function(t){
       var li=document.createElement('li'),b=document.createElement('button');b.className='tpl-item';
       var nm=document.createElement('b');nm.textContent=t.name;b.appendChild(nm);
@@ -899,6 +969,100 @@ mark{background:rgba(15,150,156,.22);color:inherit;border-radius:4px;padding:0 1
     toast('Template deleted','Undo',function(){
       t.updated=Date.now();delete state.deleted[t.id];state.templates.push(t);save();renderTplItems();
     });
+  }
+
+
+  /* ---------- manage tabs (add, rename, reorder, delete when empty) ---------- */
+  var tabEditId=null, dragId=null, delTimer=null;
+  var ICON_UP='<svg viewBox="0 0 24 24"><path d="M7.41 15.41L12 10.83l4.59 4.58L18 14l-6-6-6 6z"/></svg>';
+  var ICON_DOWN='<svg viewBox="0 0 24 24"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg>';
+  var ICON_GRIP='<svg viewBox="0 0 24 24"><path d="M11 18c0 1.1-.9 2-2 2s-2-.9-2-2 .9-2 2-2 2 .9 2 2zm-2-8c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0-6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm6 4c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>';
+  var canDrag=!!(window.matchMedia&&window.matchMedia('(hover:hover) and (pointer:fine)').matches);
+  function noteCount(id){return state.notes.filter(function(n){return n.tab===id}).length}
+  function openTabs(){$('tabsList').hidden=false;$('tabForm').hidden=true;renderTabRows();showSheet(tabsSheet)}
+  function rowBtn(label,icon,disabled,fn){
+    var b=document.createElement('button');b.type='button';b.className='row-btn';b.setAttribute('aria-label',label);b.title=label;
+    b.innerHTML=icon;b.disabled=!!disabled;b.addEventListener('click',fn);return b;
+  }
+  function renderTabRows(){
+    var ul=$('tabRows');ul.textContent='';
+    var list=sortedTabs();
+    list.forEach(function(t,i){
+      var li=document.createElement('li');li.className='tab-row';li.dataset.id=t.id;
+      var g=document.createElement('span');g.className='grip';g.innerHTML=ICON_GRIP;li.appendChild(g);
+      var nm=document.createElement('button');nm.type='button';nm.className='row-name';
+      var b=document.createElement('b');b.textContent=t.name;nm.appendChild(b);
+      var c=noteCount(t.id),sm=document.createElement('small');sm.textContent=c+(c===1?' note':' notes');nm.appendChild(sm);
+      nm.addEventListener('click',function(){editTab(t)});li.appendChild(nm);
+      li.appendChild(rowBtn('Move '+t.name+' up',ICON_UP,i===0,function(){moveTab(t.id,-1)}));
+      li.appendChild(rowBtn('Move '+t.name+' down',ICON_DOWN,i===list.length-1,function(){moveTab(t.id,1)}));
+      if(canDrag){
+        li.draggable=true;
+        li.addEventListener('dragstart',function(e){dragId=t.id;li.classList.add('dragging');try{e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',t.id)}catch(x){}});
+        li.addEventListener('dragend',function(){dragId=null;li.classList.remove('dragging')});
+        li.addEventListener('dragover',function(e){if(dragId&&dragId!==t.id){e.preventDefault();li.classList.add('over')}});
+        li.addEventListener('dragleave',function(){li.classList.remove('over')});
+        li.addEventListener('drop',function(e){e.preventDefault();li.classList.remove('over');if(dragId&&dragId!==t.id)moveTabTo(dragId,t.id)});
+      }
+      ul.appendChild(li);
+    });
+  }
+  function applyOrder(arr){
+    var now=Date.now();
+    arr.forEach(function(t,i){if((+t.order||0)!==i+1){t.order=i+1;t.updated=now}});
+    save();buildTabs();renderTabs();renderList();renderTabRows();
+  }
+  function moveTab(id,delta){
+    var a=sortedTabs(),i=a.findIndex(function(x){return x.id===id}),j=i+delta;
+    if(i<0||j<0||j>=a.length)return;
+    var t=a.splice(i,1)[0];a.splice(j,0,t);applyOrder(a);
+  }
+  function moveTabTo(id,targetId){
+    var a=sortedTabs(),i=a.findIndex(function(x){return x.id===id}),tj=a.findIndex(function(x){return x.id===targetId});
+    if(i<0||tj<0)return;
+    var t=a.splice(i,1)[0];a.splice(tj,0,t);applyOrder(a);
+  }
+  function editTab(t){
+    tabEditId=t?t.id:null;
+    $('tabName').value=t?t.name:'';$('tabErr').textContent='';
+    var del=$('tabDel');del.hidden=!t;del.disabled=false;del.textContent='Delete tab';clearTimeout(delTimer);delTimer=null;
+    if(t){
+      var c=noteCount(t.id);
+      if(c){del.disabled=true;$('tabErr').textContent='This tab has '+c+(c===1?' note':' notes')+'. Delete or move them before deleting the tab.'}
+      else if(state.tabs.length<=1){del.disabled=true;$('tabErr').textContent='You need at least one tab.'}
+    }
+    $('tabsList').hidden=true;$('tabForm').hidden=false;
+    setTimeout(function(){$('tabName').focus()},50);
+  }
+  function backToTabs(){$('tabsList').hidden=false;$('tabForm').hidden=true;renderTabRows()}
+  function saveTab(){
+    var name=$('tabName').value.trim().replace(/\s+/g,' '),err=$('tabErr');
+    if(!name){$('tabName').focus();return}
+    if(state.tabs.some(function(t){return t.id!==tabEditId&&String(t.name).toLowerCase()===name.toLowerCase()})){err.textContent='A tab with that name already exists.';return}
+    var now=Date.now();
+    if(tabEditId){var t=findTab(tabEditId);if(t&&t.name!==name){t.name=name;t.updated=now}}
+    else{
+      var max=state.tabs.reduce(function(m,x){return Math.max(m,+x.order||0)},0);
+      var nt={id:uid(),name:name,order:max+1,updated:now};
+      state.tabs.push(nt);state.tab=nt.id;
+    }
+    save();buildTabs();render();backToTabs();
+  }
+  function deleteTab(){
+    var del=$('tabDel');
+    if(!delTimer){
+      del.textContent='Tap again to delete';
+      delTimer=setTimeout(function(){delTimer=null;del.textContent='Delete tab'},4000);
+      return;
+    }
+    clearTimeout(delTimer);delTimer=null;
+    var id=tabEditId;
+    if(!id||noteCount(id)||state.tabs.length<=1)return;
+    var now=Date.now();
+    state.tabs=state.tabs.filter(function(t){return t.id!==id});state.deleted[id]=now;
+    state.templates=state.templates.filter(function(t){if(t.tab===id){state.deleted[t.id]=now;return false}return true});
+    if(state.tab===id)state.tab=sortedTabs()[0].id;
+    save();buildTabs();render();backToTabs();toast('Tab deleted');
   }
 
   /* ---------- wallpaper (kept on this device only) ---------- */
@@ -1030,14 +1194,14 @@ mark{background:rgba(15,150,156,.22);color:inherit;border-radius:4px;padding:0 1
   function merge(L,R){
     var del={},k;
     [L.deleted,R.deleted].forEach(function(d){for(k in d){del[k]=Math.max(del[k]||0,+d[k]||0)}});
-    var res={notes:mergeLists(L.notes,R.notes,del),templates:mergeLists(L.templates,R.templates,del),deleted:del};
+    var res={notes:mergeLists(L.notes,R.notes,del),templates:mergeLists(L.templates,R.templates,del),tabs:mergeLists(L.tabs||[],R.tabs||[],del),deleted:del};
     var cutoff=Date.now()-180*864e5;
     for(k in del){if(del[k]<cutoff)delete del[k]}
     return res;
   }
   function serialize(m){
     var byId=function(a,b){return a.id<b.id?-1:1};
-    return JSON.stringify({notes:m.notes.slice().sort(byId),templates:m.templates.slice().sort(byId),deleted:m.deleted},null,1);
+    return JSON.stringify({notes:m.notes.slice().sort(byId),templates:m.templates.slice().sort(byId),tabs:m.tabs.slice().sort(byId),deleted:m.deleted},null,1);
   }
   function scheduleSync(){
     if(!configured()) return;
@@ -1054,18 +1218,19 @@ mark{background:rgba(15,150,156,.22);color:inherit;border-radius:4px;padding:0 1
       var done=false;
       for(var attempt=0;attempt<4&&!done;attempt++){
         var res=await gh('GET','/contents/'+FILE);
-        var rem={notes:[],templates:[],deleted:{}},sha=null,remText='';
+        var rem={notes:[],templates:[],tabs:[],deleted:{}},sha=null,remText='';
         if(res.status===200){
           var j=await res.json();sha=j.sha;remText=fromB64(j.content);
           try{
             var r=JSON.parse(remText);
             rem.notes=Array.isArray(r.notes)?r.notes:[];
             rem.templates=Array.isArray(r.templates)?r.templates:[];
+            rem.tabs=Array.isArray(r.tabs)?r.tabs:[];
             rem.deleted=r.deleted||{};
           }catch(e){var pe=new Error('notes.json on GitHub is damaged. Fix or delete it, then sync again.');pe.fatal=true;throw pe}
         }else if(res.status!==404){throw httpError(res)}
         var m=merge(state,rem);
-        state.notes=m.notes;state.templates=m.templates;state.deleted=m.deleted;persist();
+        state.notes=m.notes;state.templates=m.templates;state.tabs=m.tabs;state.deleted=m.deleted;ensureTabs();m.tabs=state.tabs;persist();
         var text=serialize(m);
         if(sha&&text===remText){done=true;break}
         var body={message:'Update notes',content:toB64(text)};
@@ -1078,6 +1243,8 @@ mark{background:rgba(15,150,156,.22);color:inherit;border-radius:4px;padding:0 1
       if(!done) throw new Error('Could not save because the file kept changing. Trying again soon.');
       lastError='';
       setStatus('All changes saved','ok');
+      if(!tabExists(state.tab)){state.tab=sortedTabs()[0].id;persist()}
+      if(tabsSig()!==lastTabsSig){buildTabs();renderTabs()}
       if(!SHEETS.some(function(s){return s.classList.contains('open')})) render();
     }catch(e){
       ok=false;
@@ -1133,7 +1300,7 @@ mark{background:rgba(15,150,156,.22);color:inherit;border-radius:4px;padding:0 1
 
   /* ---------- backup ---------- */
   function exportNotes(){
-    var blob=new Blob([JSON.stringify({app:'dental-notes',notes:state.notes,templates:state.templates},null,2)],{type:'application/json'});
+    var blob=new Blob([JSON.stringify({app:'dental-notes',notes:state.notes,templates:state.templates,tabs:state.tabs},null,2)],{type:'application/json'});
     var a=document.createElement('a');
     a.href=URL.createObjectURL(blob);
     a.download='dental-notes-'+new Date().toISOString().slice(0,10)+'.json';
@@ -1147,15 +1314,19 @@ mark{background:rgba(15,150,156,.22);color:inherit;border-radius:4px;padding:0 1
         var data=JSON.parse(r.result),added=0;
         if(!data||!Array.isArray(data.notes))throw 0;
         data.notes.forEach(function(n){
-          if(n&&n.id&&TABS.some(function(t){return t.id===n.tab})&&!findNote(String(n.id))){
+          if(n&&n.id&&n.tab&&!findNote(String(n.id))){
             state.notes.push({id:String(n.id),tab:n.tab,title:String(n.title||''),body:String(n.body||''),pinned:n.pinned||undefined,
               created:+n.created||Date.now(),updated:+n.updated||Date.now(),edited:+n.edited||+n.updated||Date.now()});added++;
           }
         });
         (Array.isArray(data.templates)?data.templates:[]).forEach(function(t){
-          if(t&&t.id&&TABS.some(function(x){return x.id===t.tab})&&!findTpl(String(t.id)))
+          if(t&&t.id&&t.tab&&!findTpl(String(t.id)))
             state.templates.push({id:String(t.id),tab:t.tab,name:String(t.name||'Template'),body:String(t.body||''),updated:+t.updated||Date.now()});
         });
+        (Array.isArray(data.tabs)?data.tabs:[]).forEach(function(t){
+          if(t&&t.id&&t.name&&!tabExists(String(t.id)))state.tabs.push({id:String(t.id),name:String(t.name),order:+t.order||99,updated:+t.updated||Date.now()});
+        });
+        ensureTabs();buildTabs();
         save();render();toast(added?('Restored '+added+' note'+(added>1?'s':'')):'No new notes found in that file');
       }catch(e){toast('That file is not a valid backup')}
     };
@@ -1182,6 +1353,13 @@ mark{background:rgba(15,150,156,.22);color:inherit;border-radius:4px;padding:0 1
   });
   $('menuBtn').addEventListener('click',function(e){e.stopPropagation();$('menu').classList.toggle('open')});
   document.addEventListener('click',function(){$('menu').classList.remove('open')});
+  $('tabsBtn').addEventListener('click',openTabs);
+  $('tabAdd').addEventListener('click',function(){editTab(null)});
+  $('tabsDone').addEventListener('click',closeSheets);
+  $('tabBack').addEventListener('click',backToTabs);
+  $('tabSave').addEventListener('click',saveTab);
+  $('tabDel').addEventListener('click',deleteTab);
+  $('tabName').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();saveTab()}});
   $('tplBtn').addEventListener('click',openTemplates);
   $('wallBtn').addEventListener('click',openWall);
   $('settingsBtn').addEventListener('click',openSettings);

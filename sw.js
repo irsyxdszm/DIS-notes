@@ -1,5 +1,5 @@
 // Network first: when you are online you always get the latest version, offline falls back to the saved copy.
-const CACHE = 'dental-notes-v9';
+const CACHE = 'dental-notes-v10';
 const FILES = [
   './',
   './index.html',
@@ -8,7 +8,7 @@ const FILES = [
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
   './icons/apple-touch-icon.png',
-  './icons/logo.svg',
+  './icons/logo.png',
   './fonts/school-notes.woff2'
 ];
 
